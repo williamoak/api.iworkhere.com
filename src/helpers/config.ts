@@ -1,11 +1,12 @@
 /**
- * @myDocBlock v2.1
- * @file /src/helpers/config.ts
+ * @myDocBlock v2.3
+ * @file src/helpers/config.ts
  * @internal
- * @module Config
+ * @module helpers/config
  * @tag helpers
- * @version 1.0.2
- * @path none
+ * @version 1.1.0
+ * @author william.r.oak@gmail.com
+ * @path src/helpers/config.ts
  * @summary Centralized environment configuration loader and accessor.
  * @description
  *   Loads and merges .env files using layered precedence:
@@ -16,9 +17,12 @@
  *
  *   Later files override earlier ones. Finally, process.env overrides
  *   everything. This file MUST be imported before any modules that rely on env.
- * @requestExample none
- * @response [none]
- * @requires [none]
+ *   Deployment secrets may also be grouped under clients/<client>. Those
+ *   values are kept out of the global configuration and accessed only through
+ *   the client-scoped getter.
+ * @requestExample {}
+ * @response {}
+ * @requires {}
  */
 
 import fs from 'fs';
@@ -89,6 +93,9 @@ const projectRoot = path.resolve(process.cwd());
  */
 let combined: Record<string, string | undefined> = {};
 
+type ClientSecrets = Record<string, Record<string, string>>;
+const clientSecrets: ClientSecrets = {};
+
 /**
  * Load each env file (if it exists)
  */
@@ -127,6 +134,25 @@ if (secretsDir) {
 
     const value = fs.readFileSync(secretPath, 'utf8').trim();
     if (value) combined[key] = value;
+  }
+
+  const clientsDir = path.join(secretsDir, 'clients');
+  if (fs.existsSync(clientsDir) && fs.statSync(clientsDir).isDirectory()) {
+    for (const client of fs.readdirSync(clientsDir)) {
+      if (!/^[a-z][a-z0-9_-]*$/i.test(client)) continue;
+      const clientDir = path.join(clientsDir, client);
+      if (!fs.statSync(clientDir).isDirectory()) continue;
+
+      const values: Record<string, string> = {};
+      for (const key of fs.readdirSync(clientDir)) {
+        if (!/^[A-Z][A-Z0-9_]*$/.test(key)) continue;
+        const secretPath = path.join(clientDir, key);
+        if (!fs.statSync(secretPath).isFile()) continue;
+        const value = fs.readFileSync(secretPath, 'utf8').trim();
+        if (value) values[key] = value;
+      }
+      if (Object.keys(values).length > 0) clientSecrets[client.toLowerCase()] = values;
+    }
   }
 }
 
@@ -192,6 +218,22 @@ export function configGet(key: string): string {
     throw new Error(`Missing required configuration variable: ${key}`);
   }
 
+  return value;
+}
+
+/**
+ * Get a secret belonging to one client only. Client secrets are deliberately
+ * not merged into `config` or `process.env`.
+ */
+export function clientSecretGet(client: string, key: string): string {
+  if (!/^[a-z][a-z0-9_-]*$/i.test(client) || !/^[A-Z][A-Z0-9_]*$/.test(key)) {
+    throw new Error('Invalid client secret name');
+  }
+
+  const value = clientSecrets[client.toLowerCase()]?.[key];
+  if (value === undefined || value.trim() === '') {
+    throw new Error(`Missing required client secret: ${client}/${key}`);
+  }
   return value;
 }
 

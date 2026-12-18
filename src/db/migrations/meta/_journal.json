@@ -274,6 +274,34 @@
       "when": 1792692000000,
       "tag": "0038_create_consumed_webauthn_ceremonies",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796755633961,
+      "tag": "0039_add_message_system",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796758827801,
+      "tag": "0040_message_append_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796759507552,
+      "tag": "0041_conversation_message_fetch",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796760489357,
+      "tag": "0042_bumpy_gravity",
+      "breakpoints": true
     }
   ]
 }

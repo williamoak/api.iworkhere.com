@@ -27,3 +27,8 @@ export * from "@db/schema/weapons";
 export * from "@db/schema/visit_info";
 export * from "@db/schema/user_devices";
 export * from "@db/schema/widget_answers";
+export * from "@db/schema/messages";
+export * from "@db/schema/message_conversation_events";
+export * from "@db/schema/archived_messages";
+export * from "@db/schema/conversations";
+export * from "@db/schema/conversation_participants";
